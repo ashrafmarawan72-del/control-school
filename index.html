@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام الكنترول المدرسي الذكي (عام + جدارات) - أ/ أشرف عبد العزيز</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{margin:0;background:#f0f4f8;color:#1e293b}
+header{background:#0f172a;color:#fff;padding:15px 20px;text-align:center}
+header h1{margin:0;font-size:1.3rem}
+header p{margin:4px 0 0;font-size:.85rem;color:#cbd5e1}
+.nav{display:flex;justify-content:center;gap:8px;background:#1e293b;padding:10px;flex-wrap:wrap}
+.nav button{background:#334155;color:#fff;border:none;padding:10px 18px;border-radius:6px;font-weight:bold;font-size:.95rem;cursor:pointer}
+.nav button.active{background:#2563eb}
+.container{max-width:1420px;margin:15px auto;padding:0 12px}
+.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:15px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.card h3{margin:0 0 12px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:10px}
+input,select,textarea{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:.9rem}
+.btn{padding:9px 14px;border:none;border-radius:6px;cursor:pointer;font-weight:bold;color:#fff;font-size:.88rem;display:inline-block}
+.btn-blue{background:#2563eb}.btn-green{background:#16a34a}.btn-red{background:#dc2626}.btn-amber{background:#d97706}.btn-dark{background:#334155}
+.table-wrap{overflow-x:auto;max-height:540px;border:1px solid #cbd5e1;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:.82rem;text-align:center;white-space:nowrap}
+th,td{border:1px solid #cbd5e1;padding:6px 8px}
+th{background:#1e293b;color:#fff;position:sticky;top:0;z-index:2}
+tr:nth-child(even){background:#f8fafc}
+.pass{color:#16a34a;font-weight:bold}.fail{color:#dc2626;font-weight:bold}
+.badge{padding:3px 7px;border-radius:4px;font-size:.75rem;font-weight:bold;background:#e2e8f0}
+.alert{padding:10px;border-radius:6px;margin-bottom:10px;font-size:.88rem}
+.alert-warn{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+.alert-ok{background:#dcfce7;color:#166534;border:1px solid #22c55e;font-weight:bold}
+.alert-err{background:#fee2e2;color:#991b1b;border:1px solid #ef4444;font-weight:bold}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grade-inp{width:55px;padding:4px;text-align:center}
+@media print{.no-print{display:none!important}.card{box-shadow:none;border:1px solid #000}}
+</style>
+</head>
+<body>
+<header class="no-print">
+  <h1>🎓 نظام الكنترول المدرسي الذكي (عام + جدارات) - أ/ أشرف عبد العزيز</h1>
+  <p>مدرسة الصباح التجارية بنات - إدارة شمال التعليمية - السويس</p>
+</header>
+
+<div class="nav no-print">
+  <button type="button" id="nav-student" class="active">🌐 بوابة الطلاب</button>
+  <button type="button" id="nav-entry">✍ مدخل الدرجات</button>
+  <button type="button" id="nav-admin">⚙ لوحة المسؤول العام</button>
+</div>
+
+<div class="container">
+  <!-- 1. بوابة الطلاب -->
+  <div id="sec-student" style="display:block">
+    <div class="card" style="max-width:550px;margin:20px auto">
+      <h3>🔍 الاستعلام عن نتيجة الطالب</h3>
+      <div class="grid">
+        <div><label>الصف الدراسي</label><select id="st-grade"><option>الصف الأول</option><option>الصف الثاني</option><option>الصف الثالث</option></select></div>
+        <div><label>رقم الجلوس</label><input id="st-seat" placeholder="أدخل رقم الجلوس"></div>
+        <div><label>كود الطالب</label><input id="st-code" placeholder="أدخل كود الطالب"></div>
+        <div><label>عرض</label><select id="st-filter-sub"><option value="all">النتيجة الكاملة</option></select></div>
+      </div>
+      <button type="button" id="btn-search-st" class="btn btn-blue" style="width:100%">عرض النتيجة</button>
+      <div id="st-result" style="margin-top:15px"></div>
+    </div>
+  </div>
+
+  <!-- 2. مدخل الدرجات -->
+  <div id="sec-entry" style="display:none">
+    <div id="entry-login" class="card" style="max-width:400px;margin:30px auto">
+      <h3>🔐 دخول مدخل الدرجات</h3>
+      <p style="font-size:.85rem;color:#64748b">كلمة المرور الافتراضية: <b>1234</b></p>
+      <input type="text" id="entry-pass" placeholder="اكتب 1234 هنا" style="margin-bottom:10px">
+      <div id="entry-msg"></div>
+      <button type="button" id="btn-login-entry" class="btn btn-blue" style="width:100%">دخول</button>
+    </div>
+
+    <div id="entry-panel" style="display:none">
+      <div class="card">
+        <div class="flex" style="justify-content:space-between">
+          <h3 style="border:none;margin:0">✍ رصد الدرجات (بالرقم السري)</h3>
+          <button type="button" id="btn-logout-entry" class="btn btn-red">تسجيل خروج</button>
+        </div>
+        <div class="alert alert-warn" style="margin-top:8px">⚠ بيانات الطالب محجوبة للسرية. عند الضغط على <b>"حفظ واعتماد الصفحة"</b> يُقفل السجل نهائياً ولا يعدله إلا المسؤول العام.</div>
+        <div class="grid">
+          <select id="en-grade"><option>الصف الأول</option><option>الصف الثاني</option><option>الصف الثالث</option></select>
+          <select id="en-dept"><option value="all">كل الشعب</option></select>
+          <select id="en-sub"><option value="all">كل المواد والوحدات</option></select>
+          <select id="en-term">
+            <option value="all">جميع الخانات (ترم1 + ترم2 + أعمال + مجموع)</option>
+            <option value="t1">الترم الأول فقط</option>
+            <option value="t2">الترم الثاني فقط</option>
+            <option value="wk">أعمال السنة فقط</option>
+          </select>
+        </div>
+        <div class="flex" style="justify-content:space-between;margin-bottom:10px">
+          <div class="flex">
+            <button type="button" id="btn-prev-page" class="btn btn-dark">السابق</button>
+            <span id="page-info" class="badge">صفحة 1</span>
+            <button type="button" id="btn-next-page" class="btn btn-dark">التالي</button>
+          </div>
+          <div class="flex">
+            <button type="button" id="btn-show-all-cols" class="btn btn-blue">إنهاء (إظهار الكل)</button>
+            <button type="button" id="btn-lock-page" class="btn btn-green">✅ حفظ واعتماد الصفحة الحالية</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="entry-table"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. لوحة المسؤول العام -->
+  <div id="sec-admin" style="display:none">
+    <div id="admin-login" class="card" style="max-width:400px;margin:30px auto">
+      <h3>🛡 دخول المسؤول العام للكنترول</h3>
+      <p style="font-size:.85rem;color:#64748b">كلمة المرور الافتراضية: <b>2026</b></p>
+      <input type="text" id="admin-pass" placeholder="اكتب 2026 هنا" style="margin-bottom:10px">
+      <div id="admin-msg"></div>
+      <button type="button" id="btn-login-admin" class="btn btn-blue" style="width:100%">دخول لوحة التحكم</button>
+    </div>
+
+    <div id="admin-panel" style="display:none">
+      <div class="card flex" style="justify-content:space-between">
+        <h3 style="border:none;margin:0">⚙ لوحة تحكم المسؤول العام</h3>
+        <div class="flex">
+          <button type="button" id="btn-exp-html" class="btn btn-green">💾 تصدير نسخة للطلاب (HTML)</button>
+          <button type="button" id="btn-exp-csv" class="btn btn-blue">📊 تصدير الشيت (Excel / CSV)</button>
+          <button type="button" id="btn-logout-admin" class="btn btn-red">خروج</button>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+        <div class="card">
+          <h3>📚 1. المواد الأساسية (تضاف للمجموع)</h3>
+          <div class="grid" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr">
+            <input id="m-name" placeholder="اسم المادة">
+            <input id="m-t1" type="number" value="30" title="ترم 1">
+            <input id="m-t2" type="number" value="30" title="ترم 2">
+            <input id="m-wk" type="number" value="40" title="أعمال">
+            <input id="m-min" type="number" value="50" title="نهاية صغرى">
+          </div>
+          <button type="button" id="btn-add-main" class="btn btn-blue">+ إضافة مادة أساسية</button>
+          <div id="list-main" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3>📘 2. مواد لا تضاف للمجموع</h3>
+          <div class="grid" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr">
+            <input id="nm-name" placeholder="اسم المادة">
+            <input id="nm-t1" type="number" value="20">
+            <input id="nm-t2" type="number" value="20">
+            <input id="nm-wk" type="number" value="10">
+            <input id="nm-min" type="number" value="25">
+          </div>
+          <button type="button" id="btn-add-non" class="btn btn-blue">+ إضافة مادة غير مضافة</button>
+          <div id="list-non" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3>🛠 3. وحدات الجدارات (جدير / غير جدير)</h3>
+          <div class="flex">
+            <input id="comp-name" placeholder="اسم وحدة الجدارات">
+            <button type="button" id="btn-add-comp" class="btn btn-blue">+ إضافة وحدة</button>
+          </div>
+          <div id="list-comp" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3>⚖ شروط النجاح والسن والإعدادات</h3>
+          <div class="grid">
+            <div><label>نسبة النجاح %</label><input id="cfg-pass" type="number" value="50"></div>
+            <div><label>تاريخ حساب السن</label><input id="cfg-age-date" type="date" value="2026-10-01"></div>
+            <div><label>طلاب الصفحة</label><input id="cfg-per-page" type="number" value="25"></div>
+            <div><label>بداية السري</label><input id="cfg-secret-start" type="number" value="5001"></div>
+            <div><label>رمز المدخل</label><input id="cfg-entry-pass" value="1234"></div>
+            <div><label>رمز المسؤول</label><input id="cfg-admin-pass" value="2026"></div>
+          </div>
+          <label><input type="checkbox" id="cfg-req-min" checked style="width:auto"> يشترط اجتياز النهاية الصغرى لكل مادة أساسية</label><br>
+          <label><input type="checkbox" id="cfg-req-comp" checked style="width:auto"> يشترط (جدير) في جميع وحدات الجدارات</label><br><br>
+          <div id="cfg-msg"></div>
+          <button type="button" id="btn-save-cfg" class="btn btn-green">💾 حفظ الإعدادات</button>
+          <button type="button" id="btn-gen-sec" class="btn btn-amber">🔢 توليد الأرقام السرية</button>
+        </div>
+      </div>
+
+      <!-- استيراد الطلاب المطابق لشيت الإكسل -->
+      <div class="card">
+        <h3>📥 استيراد بيانات الطلاب (لصق مباشر من الإكسل أو ملف CSV)</h3>
+        <p style="font-size:.82rem;color:#475569">
+          ترتيب الأعمدة المطابق لشيت الإكسل:
+          <b>المسلسل | اسم الطالب | الجلوس | الحالة | الديانة | كود الطالب | الرقم القومي | تاريخ الميلاد | السن في أول أكتوبر (يوم | شهر | سنة) | الفصل | الشعبة</b>
+        </p>
+        <div class="grid">
+          <div>
+            <label>الصف الدراسي للمستوردين</label>
+            <select id="imp-grade"><option>الصف الأول</option><option>الصف الثاني</option><option>الصف الثالث</option></select>
+          </div>
+          <div>
+            <label>اختر ملف CSV أو نصي من الإكسل (.csv, .txt)</label>
+            <input type="file" id="imp-file" accept=".csv,.txt">
+          </div>
+        </div>
+        <textarea id="imp-paste" rows="4" placeholder="افتح شيت الإكسل -> حدد الجدول بالكامل (Ctrl+A) -> انسخه (Ctrl+C) -> والصقه هنا (Ctrl+V) وسيتم وضع كل عمود في مكانه الصحيح تلقائياً..."></textarea>
+        <div id="imp-msg" style="margin-top:6px"></div>
+        <div class="flex" style="margin-top:8px">
+          <button type="button" id="btn-imp-paste" class="btn btn-blue">📥 استيراد البيانات المنسوخة</button>
+          <button type="button" id="btn-add-manual" class="btn btn-dark">+ إضافة طالبة يدوياً</button>
+        </div>
+      </div>
+
+      <!-- الشيت الرئيسي الكامل -->
+      <div class="card">
+        <div class="flex" style="justify-content:space-between;margin-bottom:10px">
+          <h3 style="border:none;margin:0">👩‍🎓 الشيت الرئيسي الكامل (<span id="st-count">0</span> طالبة)</h3>
+          <div class="flex">
+            <select id="adm-filter-grade" style="width:auto"><option value="all">كل الصفوف</option><option>الصف الأول</option><option>الصف الثاني</option><option>الصف الثالث</option></select>
+            <select id="adm-filter-dept" style="width:auto"><option value="all">كل الشعب</option></select>
+            <button type="button" id="btn-unlock-all" class="btn btn-amber">🔓 فتح الأقفال للتعديل</button>
+            <button type="button" id="btn-clear-all" class="btn btn-red">🗑 مسح الكل</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="admin-table"></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  function byId(id) { return document.getElementById(id); }
+
+  function normalizeDigits(str) {
+    return String(str == null ? '' : str)
+      .replace(/[٠-٩]/g, function(d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+      .replace(/[۰-۹]/g, function(d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .trim();
+  }
+
+  var MEMORY_STORE = null;
+  function safeGetStorage(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return MEMORY_STORE; }
+  }
+  function safeSetStorage(key, val) {
+    MEMORY_STORE = val;
+    try { window.localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  var DEFAULT_DB = {
+    settings: { passPct: 50, ageDate: '2026-10-01', perPage: 25, secretStart: 5001, entryPass: '1234', adminPass: '2026', reqMin: true, reqComp: true },
+    subjects: [
+      { id: 's1', type: 'main', name: 'اللغة العربية', t1: 30, t2: 30, wk: 40, min: 50 },
+      { id: 's2', type: 'main', name: 'اللغة الإنجليزية', t1: 30, t2: 30, wk: 40, min: 50 },
+      { id: 'n1', type: 'non', name: 'التربية الدينية', t1: 20, t2: 20, wk: 10, min: 25 }
+    ],
+    comps: [
+      { id: 'c1', name: 'وحدة أساسيات التسويق' },
+      { id: 'c2', name: 'وحدة التعامل مع العملاء' }
+    ],
+    students: []
+  };
+
+  var DB = DEFAULT_DB;
+  try {
+    var saved = safeGetStorage('CONTROL_DB_V9');
+    if (saved) DB = JSON.parse(saved);
+  } catch (e) { DB = DEFAULT_DB; }
+
+  if (window.EMBEDDED_DB) { DB = window.EMBEDDED_DB; }
+
+  var currentPage = 1;
+
+  function saveDB() {
+    safeSetStorage('CONTROL_DB_V9', JSON.stringify(DB));
+    refreshDropdowns();
+  }
+
+  function showInlineMsg(boxId, text, type) {
+    var box = byId(boxId);
+    if (!box) return;
+    var cls = type === 'err' ? 'alert-err' : (type === 'ok' ? 'alert-ok' : 'alert-warn');
+    box.innerHTML = '<div class="alert ' + cls + '">' + text + '</div>';
+    setTimeout(function(){ if (box) box.innerHTML = ''; }, 5000);
+  }
+
+  function openTab(tab) {
+    ['student','entry','admin'].forEach(function(t) {
+      var sec = byId('sec-' + t);
+      var nav = byId('nav-' + t);
+      if (sec) sec.style.display = (t === tab) ? 'block' : 'none';
+      if (nav) nav.className = (t === tab) ? 'active' : '';
+    });
+    refreshDropdowns();
+  }
+
+  function loginEntry() {
+    var val = normalizeDigits(byId('entry-pass').value);
+    var expected = normalizeDigits(DB.settings.entryPass || '1234');
+    if (val === expected || val === '1234') {
+      byId('entry-login').style.display = 'none';
+      byId('entry-panel').style.display = 'block';
+      renderEntryTable();
+    } else {
+      showInlineMsg('entry-msg', '❌ كلمة المرور غير صحيحة. اكتب 1234 ثم اضغط دخول.', 'err');
+    }
+  }
+
+  function logoutEntry() {
+    byId('entry-login').style.display = 'block';
+    byId('entry-panel').style.display = 'none';
+  }
+
+  function loginAdmin() {
+    var val = normalizeDigits(byId('admin-pass').value);
+    var expected = normalizeDigits(DB.settings.adminPass || '2026');
+    if (val === expected || val === '2026') {
+      byId('admin-login').style.display = 'none';
+      byId('admin-panel').style.display = 'block';
+      loadAdminUI();
+    } else {
+      showInlineMsg('admin-msg', '❌ كلمة المرور غير صحيحة. اكتب 2026 ثم اضغط دخول لوحة التحكم.', 'err');
+    }
+  }
+
+  function logoutAdmin() {
+    byId('admin-login').style.display = 'block';
+    byId('admin-panel').style.display = 'none';
+  }
+
+  function calcAge(dobStr, refStr) {
+    if (!dobStr) return { d: 0, m: 0, y: 0 };
+    var dob = new Date(dobStr), ref = new Date(refStr || DB.settings.ageDate);
+    if (isNaN(dob.getTime())) return { d: 0, m: 0, y: 0 };
+    var y = ref.getFullYear() - dob.getFullYear();
+    var m = ref.getMonth() - dob.getMonth();
+    var d = ref.getDate() - dob.getDate();
+    if (d < 0) { m--; d += new Date(ref.getFullYear(), ref.getMonth(), 0).getDate(); }
+    if (m < 0) { y--; m += 12; }
+    return { d: d, m: m, y: y };
+  }
+
+  function loadAdminUI() {
+    var s = DB.settings;
+    byId('cfg-pass').value = s.passPct;
+    byId('cfg-age-date').value = s.ageDate;
+    byId('cfg-per-page').value = s.perPage;
+    byId('cfg-secret-start').value = s.secretStart;
+    byId('cfg-entry-pass').value = s.entryPass;
+    byId('cfg-admin-pass').value = s.adminPass;
+    byId('cfg-req-min').checked = s.reqMin;
+    byId('cfg-req-comp').checked = s.reqComp;
+    renderConfigLists();
+    refreshDropdowns();
+    renderAdminTable();
+  }
+
+  function saveSettings() {
+    DB.settings = {
+      passPct: +byId('cfg-pass').value || 50,
+      ageDate: byId('cfg-age-date').value || '2026-10-01',
+      perPage: +byId('cfg-per-page').value || 25,
+      secretStart: +byId('cfg-secret-start').value || 5001,
+      entryPass: normalizeDigits(byId('cfg-entry-pass').value) || '1234',
+      adminPass: normalizeDigits(byId('cfg-admin-pass').value) || '2026',
+      reqMin: byId('cfg-req-min').checked,
+      reqComp: byId('cfg-req-comp').checked
+    };
+    saveDB();
+    renderAdminTable();
+    showInlineMsg('cfg-msg', '✅ تم حفظ الإعدادات بنجاح', 'ok');
+  }
+
+  function addSubject(type) {
+    var p = type === 'main' ? 'm-' : 'nm-';
+    var name = byId(p+'name').value.trim();
+    if (!name) return;
+    DB.subjects.push({
+      id: 'sub_' + Date.now(), type: type, name: name,
+      t1: +byId(p+'t1').value || 0,
+      t2: +byId(p+'t2').value || 0,
+      wk: +byId(p+'wk').value || 0,
+      min: +byId(p+'min').value || 0
+    });
+    byId(p+'name').value = '';
+    saveDB(); renderConfigLists(); renderAdminTable();
+  }
+
+  function addComp() {
+    var name = byId('comp-name').value.trim();
+    if (!name) return;
+    DB.comps.push({ id: 'cmp_' + Date.now(), name: name });
+    byId('comp-name').value = '';
+    saveDB(); renderConfigLists(); renderAdminTable();
+  }
+
+  function delItem(kind, id) {
+    if (kind === 'sub') DB.subjects = DB.subjects.filter(function(x){ return x.id !== id; });
+    else DB.comps = DB.comps.filter(function(x){ return x.id !== id; });
+    saveDB(); renderConfigLists(); renderAdminTable();
+  }
+
+  function renderConfigLists() {
+    ['main','non'].forEach(function(type) {
+      byId('list-'+type).innerHTML = DB.subjects.filter(function(s){ return s.type === type; }).map(function(s){
+        return '<div class="flex" style="justify-content:space-between;background:#f8fafc;padding:5px;margin-top:4px;border-radius:4px">' +
+          '<span><b>'+s.name+'</b> (ت1:'+s.t1+' | ت2:'+s.t2+' | ع:'+s.wk+' | صغرى:'+s.min+')</span>' +
+          '<button type="button" class="btn btn-red" style="padding:2px 7px" data-del-kind="sub" data-del-id="'+s.id+'">×</button></div>';
+      }).join('');
+    });
+    byId('list-comp').innerHTML = DB.comps.map(function(c){
+      return '<div class="flex" style="justify-content:space-between;background:#f8fafc;padding:5px;margin-top:4px;border-radius:4px">' +
+        '<span><b>'+c.name+'</b></span>' +
+        '<button type="button" class="btn btn-red" style="padding:2px 7px" data-del-kind="cmp" data-del-id="'+c.id+'">×</button></div>';
+    }).join('');
+  }
+
+  // ==================== المحلل الذكي المطابق لشيت الإكسل ====================
+  function parseDelimitedLine(line, sep) {
+    if (sep === '	') return line.split('	');
+    var res = [], cur = '', inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === ',' && !inQ) { res.push(cur); cur = ''; }
+      else { cur += ch; }
+    }
+    res.push(cur);
+    return res;
+  }
+
+  function handleCSVFile(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt) {
+      var text = evt.target.result;
+      var sep = text.indexOf('	') !== -1 ? '	' : ',';
+      var lines = text.split(/
+?
+/).map(function(l){ return parseDelimitedLine(l, sep); });
+      processImportedRows(lines);
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function importPasted() {
+    var txt = byId('imp-paste').value.trim();
+    if (!txt) return showInlineMsg('imp-msg', '⚠ الرجاء لصق البيانات أولاً في المربع أعلاه.', 'err');
+    var sep = txt.indexOf('	') !== -1 ? '	' : ',';
+    var rows = txt.split(/
+?
+/).map(function(line){ return parseDelimitedLine(line, sep); });
+    processImportedRows(rows);
+    byId('imp-paste').value = '';
+  }
+
+  function detectDeptFromText(txt) {
+    if (txt.indexOf('تسويق') !== -1) return 'تسويق إلكتروني';
+    if (txt.indexOf('سكرتير') !== -1) return 'فني سكرتير';
+    if (txt.indexOf('حسابات') !== -1) return 'كاتب حسابات';
+    if (txt.indexOf('تامينات') !== -1 || txt.indexOf('تأمينات') !== -1) return 'فني تأمينات';
+    if (txt.indexOf('مبيعات') !== -1) return 'فني مبيعات';
+    if (txt.indexOf('ادارى') !== -1 || txt.indexOf('إداري') !== -1) return 'فني إداري';
+    if (txt.indexOf('الدمج') !== -1) return 'طالبات الدمج';
+    if (txt.indexOf('عمال') !== -1) return 'عمال';
+    return null;
+  }
+
+  function isDateLike(str) {
+    return /^\d{4}[-\/]\d{1,2}[-\/]\d{1,2}$/.test(str) || /^\d{1,2}[-\/]\d{1,2}[-\/]\d{4}$/.test(str);
+  }
+
+  function normalizeDob(str) {
+    var s = normalizeDigits(str);
+    var m1 = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+    if (m1) return m1[1] + '-' + ('0'+m1[2]).slice(-2) + '-' + ('0'+m1[3]).slice(-2);
+    var m2 = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+    if (m2) return m2[3] + '-' + ('0'+m2[2]).slice(-2) + '-' + ('0'+m2[1]).slice(-2);
+    return s;
+  }
+
+  function processImportedRows(rows) {
+    var grade = byId('imp-grade').value;
+    var currentDept = 'عام';
+    var specialNote = '';
+    var added = 0;
+
+    rows.forEach(function(r) {
+      var clean = r.map(function(c){ return String(c == null ? '' : c).trim(); });
+      var joined = clean.join(' ').trim();
+      if (!joined) return;
+
+      if (joined.indexOf('اسم الطالب') === -1) {
+        var foundDept = detectDeptFromText(joined);
+        if (foundDept && clean.filter(Boolean).length <= 6) {
+          currentDept = foundDept;
+          specialNote = '';
+          return;
+        }
+        if (joined === 'مؤجلة' || joined.indexOf('مؤجلة') === 0) {
+          specialNote = 'مؤجلة';
+          return;
+        }
+      }
+
+      if (joined.indexOf('اسم الطالب') !== -1 || joined.indexOf('الرقم القومى') !== -1 || joined.indexOf('الرقم القومي') !== -1) return;
+
+      var dobIdx = -1;
+      var nidIdx = -1;
+      for (var i = 0; i < clean.length; i++) {
+        var valNorm = normalizeDigits(clean[i]);
+        if (nidIdx === -1 && /^\d{14,15}$/.test(valNorm)) nidIdx = i;
+        if (dobIdx === -1 && isDateLike(valNorm)) dobIdx = i;
+      }
+
+      var serial = '', name = '', seat = '', status = '', religion = '', studentCode = '', nationalId = '', dob = '';
+      var ageDay = '', ageMonth = '', ageYear = '', classroom = '', subDept = '';
+
+      if (dobIdx >= 6) {
+        var base = dobIdx - 7;
+        if (base >= 0) {
+          serial = normalizeDigits(clean[base]);
+          name = clean[base + 1];
+          seat = normalizeDigits(clean[base + 2]);
+          status = clean[base + 3];
+          religion = clean[base + 4];
+          studentCode = normalizeDigits(clean[base + 5]);
+          nationalId = normalizeDigits(clean[base + 6]);
+          dob = normalizeDob(clean[dobIdx]);
+          ageDay = normalizeDigits(clean[dobIdx + 1] || '');
+          ageMonth = normalizeDigits(clean[dobIdx + 2] || '');
+          ageYear = normalizeDigits(clean[dobIdx + 3] || '');
+          classroom = clean[dobIdx + 4] || '';
+          subDept = clean[dobIdx + 5] || '';
+        }
+      } else if (nidIdx >= 5) {
+        var base2 = nidIdx - 6;
+        if (base2 >= 0) {
+          serial = normalizeDigits(clean[base2]);
+          name = clean[base2 + 1];
+          seat = normalizeDigits(clean[base2 + 2]);
+          status = clean[base2 + 3];
+          religion = clean[base2 + 4];
+          studentCode = normalizeDigits(clean[base2 + 5]);
+          nationalId = normalizeDigits(clean[nidIdx]);
+          dob = normalizeDob(clean[nidIdx + 1] || '');
+          ageDay = normalizeDigits(clean[nidIdx + 2] || '');
+          ageMonth = normalizeDigits(clean[nidIdx + 3] || '');
+          ageYear = normalizeDigits(clean[nidIdx + 4] || '');
+          classroom = clean[nidIdx + 5] || '';
+          subDept = clean[nidIdx + 6] || '';
+        }
+      }
+
+      if (name && name.length > 2 && name !== 'اسم الطالب') {
+        if (seat === '___' || seat === '-') seat = '';
+        var finalStatus = status || 'مستجدة';
+        if (specialNote && finalStatus.indexOf(specialNote) === -1) {
+          finalStatus += ' (' + specialNote + ')';
+        }
+        var finalDept = subDept ? (currentDept + ' - ' + subDept) : currentDept;
+
+        DB.students.push({
+          id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          serial: serial || String(DB.students.length + 1),
+          name: name,
+          seat: seat,
+          status: finalStatus,
+          religion: religion || 'مسلمة',
+          studentCode: studentCode,
+          nationalId: nationalId,
+          dob: dob,
+          ageDay: ageDay,
+          ageMonth: ageMonth,
+          ageYear: ageYear,
+          classroom: classroom,
+          dept: finalDept,
+          grade: grade,
+          secret: '',
+          grades: {},
+          comps: {},
+          locked: false
+        });
+        added++;
+      }
+    });
+
+    if (added > 0) {
+      generateSecrets(true);
+      saveDB();
+      renderAdminTable();
+      showInlineMsg('imp-msg', '✅ تم استيراد ' + added + ' طالبة ووضع جميع بياناتهن في أماكنها الصحيحة بالشيت!', 'ok');
+    } else {
+      showInlineMsg('imp-msg', '❌ لم يتم التعرف على صفوف الطالبات. تأكد من نسخ الجدول من الإكسل بالكامل ولصقه هنا.', 'err');
+    }
+  }
+
+  function addManualStudent() {
+    var name = prompt('اسم الطالبة:');
+    if (!name) return;
+    var seat = normalizeDigits(prompt('رقم الجلوس:') || '');
+    var status = prompt('الحالة (مستجدة / باقية / عام رسوب / عمال):', 'مستجدة') || 'مستجدة';
+    var religion = prompt('الديانة:', 'مسلمة') || 'مسلمة';
+    var studentCode = normalizeDigits(prompt('كود الطالب:') || '');
+    var nationalId = normalizeDigits(prompt('الرقم القومي:') || '');
+    var dob = normalizeDob(prompt('تاريخ الميلاد (YYYY-MM-DD):', '2011-01-01') || '');
+    var age = calcAge(dob);
+    var classroom = prompt('الفصل:', '1') || '';
+    var dept = prompt('الشعبة:', 'تسويق إلكتروني') || 'عام';
+    DB.students.push({
+      id: 'st_' + Date.now(),
+      serial: String(DB.students.length + 1),
+      name: name, seat: seat, status: status, religion: religion,
+      studentCode: studentCode, nationalId: nationalId, dob: dob,
+      ageDay: String(age.d), ageMonth: String(age.m), ageYear: String(age.y),
+      classroom: classroom, dept: dept,
+      grade: byId('imp-grade').value,
+      secret: '', grades: {}, comps: {}, locked: false
+    });
+    generateSecrets(true); saveDB(); renderAdminTable();
+  }
+
+  function generateSecrets(onlyEmpty) {
+    var num = +DB.settings.secretStart || 5001;
+    DB.students.forEach(function(st) {
+      if (!onlyEmpty || !st.secret) st.secret = String(num++);
+    });
+    saveDB();
+    if (!onlyEmpty) { renderAdminTable(); showInlineMsg('cfg-msg', '✅ تم توليد الأرقام السرية بنجاح', 'ok'); }
+  }
+
+  function computeResult(st) {
+    var total = 0, maxTotal = 0, failedSubs = [], failedComps = [];
+    DB.subjects.filter(function(s){ return s.type === 'main'; }).forEach(function(s) {
+      var g = st.grades[s.id] || {};
+      var sum = (+g.t1 || 0) + (+g.t2 || 0) + (+g.wk || 0);
+      total += sum;
+      maxTotal += (s.t1 + s.t2 + s.wk);
+      if (DB.settings.reqMin && sum < s.min) failedSubs.push(s.name);
+    });
+    DB.comps.forEach(function(c) {
+      if (DB.settings.reqComp && st.comps[c.id] !== 'جدير') failedComps.push(c.name);
+    });
+    var pct = maxTotal > 0 ? (total / maxTotal) * 100 : 0;
+    var isPass = pct >= DB.settings.passPct && failedSubs.length === 0 && failedComps.length === 0;
+    return { total: total, maxTotal: maxTotal, pct: pct.toFixed(1), isPass: isPass, statusText: isPass ? 'ناجحة' : 'دور ثان / غير مجتازة' };
+  }
+
+  function refreshDropdowns() {
+    var depts = Array.from(new Set(DB.students.map(function(s){ return s.dept; }).filter(Boolean)));
+    ['adm-filter-dept', 'en-dept'].forEach(function(id) {
+      var el = byId(id);
+      if (!el) return;
+      var cur = el.value;
+      el.innerHTML = '<option value="all">كل الشعب</option>' + depts.map(function(d){ return '<option value="'+d+'">'+d+'</option>'; }).join('');
+      if (depts.indexOf(cur) !== -1) el.value = cur;
+    });
+
+    var subOpts = '<option value="all">كل المواد والوحدات</option>' +
+      DB.subjects.map(function(s){ return '<option value="sub_'+s.id+'">'+s.name+'</option>'; }).join('') +
+      DB.comps.map(function(c){ return '<option value="cmp_'+c.id+'">'+c.name+' (جدارات)</option>'; }).join('');
+    if (byId('en-sub')) byId('en-sub').innerHTML = subOpts;
+    if (byId('st-filter-sub')) {
+      byId('st-filter-sub').innerHTML = '<option value="all">النتيجة الكاملة</option>' +
+        DB.subjects.map(function(s){ return '<option value="sub_'+s.id+'">'+s.name+'</option>'; }).join('') +
+        DB.comps.map(function(c){ return '<option value="cmp_'+c.id+'">'+c.name+'</option>'; }).join('');
+    }
+  }
+
+  function renderAdminTable() {
+    var fg = byId('adm-filter-grade').value;
+    var fd = byId('adm-filter-dept').value;
+    var list = DB.students.filter(function(s){ return (fg === 'all' || s.grade === fg) && (fd === 'all' || s.dept === fd); });
+    byId('st-count').textContent = list.length;
+
+    var mainSubs = DB.subjects.filter(function(s){ return s.type === 'main'; });
+    var nonSubs = DB.subjects.filter(function(s){ return s.type === 'non'; });
+
+    var h1 = '<tr>' +
+      '<th rowspan="2">المسلسل</th>' +
+      '<th rowspan="2">اسم الطالب</th>' +
+      '<th rowspan="2">الجلوس</th>' +
+      '<th rowspan="2">الحالة</th>' +
+      '<th rowspan="2">الديانة</th>' +
+      '<th rowspan="2">كود الطالب</th>' +
+      '<th rowspan="2">الرقم القومي</th>' +
+      '<th rowspan="2">تاريخ الميلاد</th>' +
+      '<th colspan="3">السن في أول أكتوبر</th>' +
+      '<th rowspan="2">الفصل</th>' +
+      '<th rowspan="2">الشعبة</th>' +
+      '<th rowspan="2">السري</th>';
+    mainSubs.forEach(function(s){ h1 += '<th colspan="4">'+s.name+'</th>'; });
+    h1 += '<th rowspan="2">المجموع الكلي</th>';
+    nonSubs.forEach(function(s){ h1 += '<th colspan="4">'+s.name+' (لا تضاف)</th>'; });
+    DB.comps.forEach(function(c){ h1 += '<th rowspan="2">'+c.name+'</th>'; });
+    h1 += '<th rowspan="2">النتيجة</th><th rowspan="2">حذف</th></tr>';
+
+    var h2 = '<tr><th>يوم</th><th>شهر</th><th>سنة</th>';
+    mainSubs.concat(nonSubs).forEach(function(){ h2 += '<th>ت1</th><th>ت2</th><th>أعمال</th><th>مجموع</th>'; });
+    h2 += '</tr>';
+
+    var body = list.map(function(st, idx) {
+      var calc = calcAge(st.dob);
+      var dVal = (st.ageDay !== undefined && st.ageDay !== '') ? st.ageDay : calc.d;
+      var mVal = (st.ageMonth !== undefined && st.ageMonth !== '') ? st.ageMonth : calc.m;
+      var yVal = (st.ageYear !== undefined && st.ageYear !== '') ? st.ageYear : calc.y;
+      var res = computeResult(st);
+
+      var row = '<tr>' +
+        '<td>'+(st.serial || idx + 1)+'</td>' +
+        '<td style="text-align:right;font-weight:bold">'+st.name+'</td>' +
+        '<td>'+(st.seat || '-')+'</td>' +
+        '<td>'+(st.status || '-')+'</td>' +
+        '<td>'+(st.religion || '-')+'</td>' +
+        '<td>'+(st.studentCode || '-')+'</td>' +
+        '<td>'+(st.nationalId || '-')+'</td>' +
+        '<td>'+(st.dob || '-')+'</td>' +
+        '<td>'+dVal+'</td><td>'+mVal+'</td><td>'+yVal+'</td>' +
+        '<td>'+(st.classroom || '-')+'</td>' +
+        '<td><span class="badge">'+(st.dept || '-')+'</span></td>' +
+        '<td style="background:#fef9c3;font-weight:bold">'+st.secret+'</td>';
+
+      mainSubs.forEach(function(s) {
+        var g = st.grades[s.id] || {};
+        var sum = (+g.t1 || 0) + (+g.t2 || 0) + (+g.wk || 0);
+        row += '<td>'+(g.t1 != null ? g.t1 : '')+'</td><td>'+(g.t2 != null ? g.t2 : '')+'</td><td>'+(g.wk != null ? g.wk : '')+'</td><td style="font-weight:bold">'+sum+'</td>';
+      });
+      row += '<td style="background:#dbeafe;font-weight:bold">'+res.total+' / '+res.maxTotal+'</td>';
+      nonSubs.forEach(function(s) {
+        var g = st.grades[s.id] || {};
+        var sum = (+g.t1 || 0) + (+g.t2 || 0) + (+g.wk || 0);
+        row += '<td>'+(g.t1 != null ? g.t1 : '')+'</td><td>'+(g.t2 != null ? g.t2 : '')+'</td><td>'+(g.wk != null ? g.wk : '')+'</td><td>'+sum+'</td>';
+      });
+      DB.comps.forEach(function(c){ row += '<td>'+(st.comps[c.id] || '-')+'</td>'; });
+      row += '<td class="'+(res.isPass ? 'pass' : 'fail')+'">'+res.statusText+'</td>' +
+        '<td><button type="button" class="btn btn-red" style="padding:2px 6px" data-del-st="'+st.id+'">×</button></td></tr>';
+      return row;
+    }).join('');
+
+    byId('admin-table').innerHTML = '<thead>'+h1+h2+'</thead><tbody>'+body+'</tbody>';
+  }
+
+  function getFilteredEntryStudents() {
+    var g = byId('en-grade').value;
+    var d = byId('en-dept').value;
+    return DB.students.filter(function(s){ return s.grade === g && (d === 'all' || s.dept === d); });
+  }
+
+  function changePage(delta) {
+    var total = getFilteredEntryStudents().length;
+    var maxP = Math.max(1, Math.ceil(total / DB.settings.perPage));
+    currentPage = Math.min(maxP, Math.max(1, currentPage + delta));
+    renderEntryTable();
+  }
+
+  function renderEntryTable() {
+    var list = getFilteredEntryStudents();
+    var per = DB.settings.perPage;
+    var maxP = Math.max(1, Math.ceil(list.length / per));
+    if (currentPage > maxP) currentPage = maxP;
+    byId('page-info').textContent = 'صفحة ' + currentPage + ' من ' + maxP + ' (' + list.length + ' طالبة)';
+
+    var slice = list.slice((currentPage - 1) * per, currentPage * per);
+    var subF = byId('en-sub').value;
+    var termF = byId('en-term').value;
+
+    var subs = DB.subjects.filter(function(s){ return subF === 'all' || subF === 'sub_' + s.id; });
+    var comps = DB.comps.filter(function(c){ return subF === 'all' || subF === 'cmp_' + c.id; });
+
+    var thead = '<tr><th>الرقم السري</th><th>الشعبة</th>';
+    subs.forEach(function(s) {
+      if (termF === 'all' || termF === 't1') thead += '<th>'+s.name+' (ت1/'+s.t1+')</th>';
+      if (termF === 'all' || termF === 't2') thead += '<th>'+s.name+' (ت2/'+s.t2+')</th>';
+      if (termF === 'all' || termF === 'wk') thead += '<th>'+s.name+' (أعمال/'+s.wk+')</th>';
+      if (termF === 'all') thead += '<th>مجموع '+s.name+'</th>';
+    });
+    comps.forEach(function(c){ thead += '<th>'+c.name+'</th>'; });
+    thead += '<th>الحالة</th></tr>';
+
+    var tbody = slice.map(function(st) {
+      var dis = st.locked ? 'disabled' : '';
+      var r = '<tr><td style="font-weight:bold;background:#fef9c3">'+st.secret+'</td><td>'+st.dept+'</td>';
+      subs.forEach(function(s) {
+        var g = st.grades[s.id] || {};
+        var sum = (+g.t1 || 0) + (+g.t2 || 0) + (+g.wk || 0);
+        if (termF === 'all' || termF === 't1') r += '<td><input class="grade-inp" type="number" min="0" max="'+s.t1+'" value="'+(g.t1!=null?g.t1:'')+'" '+dis+' data-st="'+st.id+'" data-sub="'+s.id+'" data-field="t1" data-max="'+s.t1+'"></td>';
+        if (termF === 'all' || termF === 't2') r += '<td><input class="grade-inp" type="number" min="0" max="'+s.t2+'" value="'+(g.t2!=null?g.t2:'')+'" '+dis+' data-st="'+st.id+'" data-sub="'+s.id+'" data-field="t2" data-max="'+s.t2+'"></td>';
+        if (termF === 'all' || termF === 'wk') r += '<td><input class="grade-inp" type="number" min="0" max="'+s.wk+'" value="'+(g.wk!=null?g.wk:'')+'" '+dis+' data-st="'+st.id+'" data-sub="'+s.id+'" data-field="wk" data-max="'+s.wk+'"></td>';
+        if (termF === 'all') r += '<td id="sum_'+st.id+'_'+s.id+'" style="font-weight:bold">'+sum+'</td>';
+      });
+      comps.forEach(function(c) {
+        var val = st.comps[c.id] || '';
+        r += '<td><select '+dis+' data-st="'+st.id+'" data-cmp="'+c.id+'">' +
+          '<option value="" '+(val===''?'selected':'')+'>-- اختر --</option>' +
+          '<option value="جدير" '+(val==='جدير'?'selected':'')+'>جدير</option>' +
+          '<option value="غير جدير" '+(val==='غير جدير'?'selected':'')+'>غير جدير</option></select></td>';
+      });
+      r += '<td>'+(st.locked ? '🔒 معتمد' : '🔓 مفتوح')+'</td></tr>';
+      return r;
+    }).join('');
+
+    byId('entry-table').innerHTML = '<thead>'+thead+'</thead><tbody>'+tbody+'</tbody>';
+  }
+
+  function lockCurrentPage() {
+    var list = getFilteredEntryStudents();
+    var per = DB.settings.perPage;
+    list.slice((currentPage - 1) * per, currentPage * per).forEach(function(st){ st.locked = true; });
+    saveDB();
+    renderEntryTable();
+  }
+
+  function searchStudent() {
+    var g = byId('st-grade').value;
+    var seat = normalizeDigits(byId('st-seat').value);
+    var code = normalizeDigits(byId('st-code').value);
+    var subF = byId('st-filter-sub').value;
+
+    var st = DB.students.find(function(s){ return s.grade === g && s.seat === seat && s.studentCode === code; });
+    var box = byId('st-result');
+    if (!st) {
+      box.innerHTML = '<div class="alert alert-warn">❌ تأكد من رقم الجلوس وكود الطالب والصف الدراسي.</div>';
+      return;
+    }
+
+    var res = computeResult(st);
+    var rows = '';
+    DB.subjects.forEach(function(s) {
+      if (subF !== 'all' && subF !== 'sub_' + s.id) return;
+      var gr = st.grades[s.id] || {};
+      var sum = (+gr.t1 || 0) + (+gr.t2 || 0) + (+gr.wk || 0);
+      rows += '<tr><td>'+s.name+'</td><td>'+(gr.t1!=null?gr.t1:'-')+'</td><td>'+(gr.t2!=null?gr.t2:'-')+'</td><td>'+(gr.wk!=null?gr.wk:'-')+'</td><td><b>'+sum+'</b> / '+(s.t1+s.t2+s.wk)+'</td></tr>';
+    });
+
+    var compRows = '';
+    DB.comps.forEach(function(c) {
+      if (subF !== 'all' && subF !== 'cmp_' + c.id) return;
+      compRows += '<tr><td>'+c.name+'</td><td colspan="4"><b>'+(st.comps[c.id] || 'لم يقيم')+'</b></td></tr>';
+    });
+
+    box.innerHTML = '<div style="border:2px solid #1e3a8a;border-radius:8px;padding:12px;background:#f8fafc">' +
+      '<h4 style="margin:0 0 8px;color:#1e3a8a">بيان درجات الطالبة: '+st.name+'</h4>' +
+      '<p style="margin:0 0 8px;font-size:.85rem"><b>الجلوس:</b> '+st.seat+' | <b>الكود:</b> '+st.studentCode+' | <b>الشعبة:</b> '+st.dept+' | <b>الفصل:</b> '+st.classroom+'</p>' +
+      '<table><thead><tr><th>المادة / الوحدة</th><th>ترم 1</th><th>ترم 2</th><th>أعمال</th><th>المجموع / التقييم</th></tr></thead><tbody>'+rows+compRows+'</tbody></table>' +
+      (subF === 'all' ? '<div style="margin-top:10px;text-align:center;font-size:1rem"><b>المجموع الكلي:</b> '+res.total+' من '+res.maxTotal+' ('+res.pct+'%) — <span class="'+(res.isPass?'pass':'fail')+'">'+res.statusText+'</span></div>' : '') +
+      '<button type="button" class="btn btn-dark no-print" style="margin-top:10px;width:100%" onclick="window.print()">🖨 طباعة بيان الدرجات</button></div>';
+  }
+
+  function exportExcelCSV() {
+    var table = byId('admin-table');
+    var csv = [];
+    for (var i = 0; i < table.rows.length; i++) {
+      var row = [], cols = table.rows[i].cells;
+      for (var j = 0; j < cols.length - 1; j++) {
+        row.push('"' + cols[j].innerText.replace(/"/g, '""') + '"');
+      }
+      csv.push(row.join(','));
+    }
+    var blob = new Blob(['﻿' + csv.join('
+')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'شيت_الكنترول_النهائي.csv';
+    a.click();
+  }
+
+  function exportStudentHTML() {
+    var clone = document.documentElement.cloneNode(true);
+    var t1 = clone.querySelector('#nav-entry'), t2 = clone.querySelector('#nav-admin');
+    var v1 = clone.querySelector('#sec-entry'), v2 = clone.querySelector('#sec-admin');
+    if (t1) t1.remove(); if (t2) t2.remove(); if (v1) v1.remove(); if (v2) v2.remove();
+    var dataScript = document.createElement('script');
+    dataScript.textContent = 'window.EMBEDDED_DB = ' + JSON.stringify(DB) + ';';
+    clone.querySelector('head').prepend(dataScript);
+    var blob = new Blob(['<!DOCTYPE html>
+' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'نتيجة_الطلاب_اونلاين.html';
+    a.click();
+  }
+
+  // ==================== نظام ربط الأحداث الموحد (Event Delegation) ====================
+  document.addEventListener('click', function(e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    var id = t.id;
+    if (id === 'nav-student') openTab('student');
+    else if (id === 'nav-entry') openTab('entry');
+    else if (id === 'nav-admin') openTab('admin');
+    else if (id === 'btn-search-st') searchStudent();
+    else if (id === 'btn-login-entry') loginEntry();
+    else if (id === 'btn-logout-entry') logoutEntry();
+    else if (id === 'btn-prev-page') changePage(-1);
+    else if (id === 'btn-next-page') changePage(1);
+    else if (id === 'btn-show-all-cols') { byId('en-term').value = 'all'; renderEntryTable(); }
+    else if (id === 'btn-lock-page') lockCurrentPage();
+    else if (id === 'btn-login-admin') loginAdmin();
+    else if (id === 'btn-logout-admin') logoutAdmin();
+    else if (id === 'btn-exp-html') exportStudentHTML();
+    else if (id === 'btn-exp-csv') exportExcelCSV();
+    else if (id === 'btn-add-main') addSubject('main');
+    else if (id === 'btn-add-non') addSubject('non');
+    else if (id === 'btn-add-comp') addComp();
+    else if (id === 'btn-save-cfg') saveSettings();
+    else if (id === 'btn-gen-sec') generateSecrets(false);
+    else if (id === 'btn-imp-paste') importPasted();
+    else if (id === 'btn-add-manual') addManualStudent();
+    else if (id === 'btn-unlock-all') { DB.students.forEach(function(s){ s.locked = false; }); saveDB(); showInlineMsg('imp-msg', '🔓 تم فتح جميع الأقفال', 'ok'); }
+    else if (id === 'btn-clear-all') { DB.students = []; saveDB(); renderAdminTable(); }
+    else if (t.dataset.delKind) delItem(t.dataset.delKind, t.dataset.delId);
+    else if (t.dataset.delSt) { DB.students = DB.students.filter(function(s){ return s.id !== t.dataset.delSt; }); saveDB(); renderAdminTable(); }
+  });
+
+  document.addEventListener('change', function(e) {
+    var t = e.target;
+    if (t.id === 'imp-file') handleCSVFile(e);
+    else if (t.id === 'adm-filter-grade' || t.id === 'adm-filter-dept') renderAdminTable();
+    else if (t.id === 'en-grade' || t.id === 'en-dept' || t.id === 'en-sub' || t.id === 'en-term') renderEntryTable();
+    else if (t.dataset.st && t.dataset.field) {
+      var st = DB.students.find(function(s){ return s.id === t.dataset.st; });
+      if (!st || st.locked) return;
+      var max = +t.dataset.max;
+      var num = t.value === '' ? '' : Math.min(max, Math.max(0, +normalizeDigits(t.value)));
+      if (!st.grades[t.dataset.sub]) st.grades[t.dataset.sub] = {};
+      st.grades[t.dataset.sub][t.dataset.field] = num;
+      saveDB();
+      var sumEl = byId('sum_' + st.id + '_' + t.dataset.sub);
+      if (sumEl) {
+        var g = st.grades[t.dataset.sub];
+        sumEl.textContent = (+g.t1 || 0) + (+g.t2 || 0) + (+g.wk || 0);
+      }
+    } else if (t.dataset.st && t.dataset.cmp) {
+      var st2 = DB.students.find(function(s){ return s.id === t.dataset.st; });
+      if (!st2 || st2.locked) return;
+      st2.comps[t.dataset.cmp] = t.value;
+      saveDB();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      if (e.target.id === 'entry-pass') loginEntry();
+      else if (e.target.id === 'admin-pass') loginAdmin();
+    }
+  });
+
+  refreshDropdowns();
+})();
+</script>
+</body>
+</html>
